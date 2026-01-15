@@ -1,0 +1,64 @@
+This project implements a Django REST API that reads log files from a directory and allows users to query and analyze the log data using REST endpoints.
+
+The API is read-only and intentionally kept simple.
+
+1]  Log File Handling
+The application reads log files from a fixed directory named logs.
+Each log entry follows this format:
+
+Timestamp <TAB> Level <TAB> Component <TAB> Message
+
+Example:
+2025-05-07 10:00:00 INFO UserAuth User 'john.doe' logged in successfully.
+
+2]  Log Parsing
+Each log line is parsed into the following fields:
+
+timestamp
+level
+component
+message
+
+A unique incremental log_id is generated for every log entry while parsing.
+
+3]  Data Storage
+Parsed logs are stored in memory using a Python list.
+No database is used.
+Logs are treated as read-only data.
+
+4]  Application Startup Behavior
+Log files are parsed once when the Django server starts.
+Parsed logs remain in memory during runtime.
+Restarting the server reloads all logs.
+
+API Endpoints
+
+GET /logs
+Returns all log entries.
+Added filters:
+level
+component
+start_time
+end_time
+
+GET /logs/stats
+Returns statistics about the logs including:
+
+# total number of logs
+# count of logs by level
+# count of logs by component
+
+GET /logs/{log_id}
+Returns a single log entry based on its unique ID.
+Returns 404 if the log ID is not found.
+
+Assumptions
+Log files are read-only.
+Log format is always valid.
+Timestamp format is consistent (YYYY-MM-DD HH:MM:SS).
+No concurrent log updates are expected.
+The API does not support create, update, or delete operations.
+
+Design Decisions
+Django models and serializers are not used because the data source is file-based and the API is read-only.
+The design can be easily extended to use a database and serializers in the future if persistence or scalability is required.
